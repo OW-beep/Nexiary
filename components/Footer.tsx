@@ -8,6 +8,7 @@ const footerLinks = [
   { href: "/site-map", label: "サイトマップ" },
   { href: "/en", label: "English" },
   { href: "/log", label: "館内日誌" },
+  { href: "/manga", label: "マンガで読む" },
   { href: "/contact", label: "お問い合わせ" },
   { href: "/privacy-policy", label: "プライバシーポリシー" },
   { href: "/terms", label: "利用規約" },
@@ -41,6 +42,21 @@ export default function Footer() {
           <p className="mt-2 font-mono text-xs text-paper/50">
             © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
+          <a
+            href="https://blogmura.com/profiles/11220585?p_cid=11220585"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-block opacity-60 transition-opacity hover:opacity-100"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://blogparts.blogmura.com/parts_image/user/pv11220585.gif"
+              alt="PVアクセスランキング にほんブログ村"
+              width={160}
+              height={87}
+              className="h-auto w-24"
+            />
+          </a>
         </div>
       </Container>
     </footer>

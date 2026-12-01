@@ -7,6 +7,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import PostCard from "@/components/PostCard";
 import AdSlot from "@/components/AdSlot";
 import AffiliateCard from "@/components/AffiliateCard";
+import MangaEmbed from "@/components/MangaEmbed";
+import YouTubeShort from "@/components/YouTubeShort";
 import FloatingAffiliateBar from "@/components/FloatingAffiliateBar";
 import ReadingPulse from "@/components/ReadingPulse";
 import FaqSection from "@/components/FaqSection";
@@ -84,6 +86,8 @@ import { getEnglishPostByJaSlug } from "@/lib/posts-en";
 
 const mdxComponents = {
   AffiliateCard,
+  MangaEmbed,
+  YouTubeShort,
   RankingList,
   RadarCompare,
   AncWaveDiagram,
