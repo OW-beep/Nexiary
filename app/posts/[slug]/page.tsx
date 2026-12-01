@@ -9,6 +9,11 @@ import AdSlot from "@/components/AdSlot";
 import AffiliateCard from "@/components/AffiliateCard";
 import MangaEmbed from "@/components/MangaEmbed";
 import YouTubeShort from "@/components/YouTubeShort";
+import ShareButtons from "@/components/ShareButtons";
+import BookmarkButton from "@/components/BookmarkButton";
+import StampRecorder from "@/components/StampRecorder";
+import PollCard from "@/components/PollCard";
+import { readingMinutes } from "@/lib/reading-time";
 import PrevNextNav from "@/components/PrevNextNav";
 import PopularPosts from "@/components/PopularPosts";
 import FloatingAffiliateBar from "@/components/FloatingAffiliateBar";
@@ -90,6 +95,7 @@ const mdxComponents = {
   AffiliateCard,
   MangaEmbed,
   YouTubeShort,
+  PollCard,
   RankingList,
   RadarCompare,
   AncWaveDiagram,
@@ -282,6 +288,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
 
   return (
     <Container className="py-12">
+      <StampRecorder slug={post.slug} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -335,6 +342,14 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           <ReadingPulse slug={post.slug} />
         </div>
 
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-line/70 py-3">
+          <span className="font-mono text-xs text-ink-soft">
+            約{readingMinutes(post.content)}分で読めます
+          </span>
+          <BookmarkButton slug={post.slug} />
+          <ShareButtons title={post.frontmatter.title} />
+        </div>
+
         {getEnglishPostByJaSlug(post.slug) && (
           <p className="mt-3 font-body text-sm">
             <Link
@@ -376,6 +391,9 @@ export default function PostPage({ params }: { params: { slug: string } }) {
 
         <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE ?? ""} />
         <AuthorBio />
+        <div className="mt-8 border-t border-line/70 pt-5">
+          <ShareButtons title={post.frontmatter.title} />
+        </div>
       </article>
 
       {related.length > 0 && (

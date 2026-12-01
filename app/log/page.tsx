@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/Container";
 import { siteConfig } from "@/lib/site-config";
 import { operationLog } from "@/lib/operation-log";
@@ -15,6 +16,7 @@ const tagStyle: Record<string, string> = {
   収益: "bg-stamp/10 text-stamp",
   整理: "bg-moss-light text-moss",
   お知らせ: "bg-line/60 text-ink-soft",
+  つぶやき: "bg-moss-light text-moss",
 };
 
 export default function OperationLogPage() {
@@ -39,6 +41,19 @@ export default function OperationLogPage() {
             </div>
             <h2 className="mt-3 font-display text-lg text-ink">{entry.title}</h2>
             <p className="mt-2 font-body text-sm leading-relaxed text-ink-soft">{entry.body}</p>
+            {entry.links && entry.links.length > 0 && (
+              <p className="mt-3 font-body text-xs text-ink-soft">
+                関連：
+                {entry.links.map((l, i) => (
+                  <span key={l.href}>
+                    {i > 0 && " ／ "}
+                    <Link href={l.href} className="underline-offset-2 hover:text-stamp hover:underline">
+                      {l.label}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
           </li>
         ))}
       </ol>

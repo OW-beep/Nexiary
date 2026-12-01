@@ -7,7 +7,7 @@ const primaryNav = siteConfig.categories.slice(0, 4); // ヘッダーには主�
 
 export default function Header() {
   return (
-    <header className="border-b border-line bg-paper-card">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper-card/95 backdrop-blur">
       {/* 目録カードの見出し行を模した最上部の細いバー */}
       <div className="border-b border-line/70 bg-ink py-1 text-center font-mono text-[11px] tracking-widest text-paper">
         DAILY DISCOVERY LOG — 毎日更新
@@ -37,6 +37,18 @@ export default function Header() {
             className="font-body text-sm text-ink-soft transition-colors hover:text-stamp"
           >
             すべて
+          </Link>
+          <Link
+            href="/diagnosis"
+            className="font-body text-sm text-ink-soft transition-colors hover:text-stamp"
+          >
+            診断
+          </Link>
+          <Link
+            href="/shelf"
+            className="font-body text-sm text-ink-soft transition-colors hover:text-stamp"
+          >
+            本棚
           </Link>
         </nav>
 

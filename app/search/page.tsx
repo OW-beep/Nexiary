@@ -35,6 +35,20 @@ export default function SearchPage({
       <div className="mt-8 max-w-xl">
         <SearchClient items={items} initialQuery={searchParams.q ?? ""} />
       </div>
+      <div className="mt-6 flex max-w-xl flex-wrap items-center gap-2">
+        <span className="font-body text-xs text-ink-soft">よく探されている言葉：</span>
+        {["コントローラー 親指 痛い", "スマートウォッチ c60", "firetv リモコンなくした", "マウスソール", "加湿器", "ポケットwifi 月額なし"].map(
+          (kw) => (
+            <a
+              key={kw}
+              href={`/search?q=${encodeURIComponent(kw)}`}
+              className="rounded-card border border-line px-2.5 py-1 font-body text-xs text-ink-soft transition-colors hover:border-stamp hover:text-stamp"
+            >
+              {kw}
+            </a>
+          ),
+        )}
+      </div>
     </Container>
   );
 }

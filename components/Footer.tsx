@@ -4,6 +4,8 @@ import { siteConfig } from "@/lib/site-config";
 
 const footerLinks = [
   { href: "/about", label: "About" },
+  { href: "/diagnosis", label: "困りごと診断" },
+  { href: "/shelf", label: "わたしの本棚" },
   { href: "/category", label: "カテゴリ" },
   { href: "/site-map", label: "サイトマップ" },
   { href: "/en", label: "English" },
