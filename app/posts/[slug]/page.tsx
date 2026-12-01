@@ -9,6 +9,8 @@ import AdSlot from "@/components/AdSlot";
 import AffiliateCard from "@/components/AffiliateCard";
 import MangaEmbed from "@/components/MangaEmbed";
 import YouTubeShort from "@/components/YouTubeShort";
+import PrevNextNav from "@/components/PrevNextNav";
+import PopularPosts from "@/components/PopularPosts";
 import FloatingAffiliateBar from "@/components/FloatingAffiliateBar";
 import ReadingPulse from "@/components/ReadingPulse";
 import FaqSection from "@/components/FaqSection";
@@ -81,7 +83,7 @@ import LanternGlowDiagram from "@/components/mdx/LanternGlowDiagram";
 import SolarOutputWeatherDiagram from "@/components/mdx/SolarOutputWeatherDiagram";
 import DisasterKitCategoryGrid from "@/components/mdx/DisasterKitCategoryGrid";
 import { siteConfig } from "@/lib/site-config";
-import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/posts";
+import { getAllPosts, getPostBySlug, getRelatedPosts, getPrevNextPosts } from "@/lib/posts";
 import { getEnglishPostByJaSlug } from "@/lib/posts-en";
 
 const mdxComponents = {
@@ -204,6 +206,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
     siteConfig.categories.find((c) => c.slug === post.frontmatter.category)?.label ??
     post.frontmatter.category;
   const related = getRelatedPosts(post);
+  const { newer: newerPost, older: olderPost } = getPrevNextPosts(post);
 
   // 検索から来た読者は「結論の1台」まで長い記事を読み進めないことが多い。
   // 記事内で最初に出てくるアフィリエイトカードにアンカー(#pick)を付け、冒頭からジャンプできるようにする。
@@ -387,6 +390,12 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       )}
 
       {post.frontmatter.faq && <FaqSection items={post.frontmatter.faq} />}
+
+      <PrevNextNav newer={newerPost} older={olderPost} />
+
+      <div className="mt-14 max-w-3xl">
+        <PopularPosts />
+      </div>
 
       {post.frontmatter.floatingAd && <FloatingAffiliateBar {...post.frontmatter.floatingAd} />}
     </Container>

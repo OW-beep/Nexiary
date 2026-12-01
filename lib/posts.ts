@@ -89,6 +89,21 @@ export function getRelatedPosts(post: Post, limit = 4): Post[] {
   return result.slice(0, limit);
 }
 
+// 前後記事：同カテゴリの新着順リストでの前後を返す（回遊用）。
+// 同カテゴリに他の記事がない場合は全記事リストでの前後にフォールバックする。
+export function getPrevNextPosts(post: Post): { newer: Post | null; older: Post | null } {
+  const sameCategory = getAllPosts().filter(
+    (p) => p.frontmatter.category === post.frontmatter.category
+  );
+  const list = sameCategory.length > 1 ? sameCategory : getAllPosts();
+  const idx = list.findIndex((p) => p.slug === post.slug);
+  if (idx === -1) return { newer: null, older: null };
+  return {
+    newer: idx > 0 ? list[idx - 1] : null,
+    older: idx < list.length - 1 ? list[idx + 1] : null,
+  };
+}
+
 // 人気記事：frontmatterのpopular（1が最上位）で手動指定。
 // アクセス解析（GA4等）と連携する場合は、ここをAPI/JSON集計結果に差し替える
 export function getPopularPosts(limit = 5): Post[] {
