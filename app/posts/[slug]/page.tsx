@@ -25,6 +25,7 @@ import RankingList from "@/components/mdx/RankingList";
 import RadarCompare from "@/components/mdx/RadarCompare";
 import AncWaveDiagram from "@/components/mdx/AncWaveDiagram";
 import SpecBarChart from "@/components/mdx/SpecBarChart";
+import CostMatrix from "@/components/mdx/CostMatrix";
 import PenTabletDiagram from "@/components/mdx/PenTabletDiagram";
 import ResponseTimeDiagram from "@/components/mdx/ResponseTimeDiagram";
 import BackupRuleDiagram from "@/components/mdx/BackupRuleDiagram";
@@ -86,6 +87,10 @@ import TVUpgradeDiagram from "@/components/mdx/TVUpgradeDiagram";
 import MaintenanceCycleDiagram from "@/components/mdx/MaintenanceCycleDiagram";
 import LanternGlowDiagram from "@/components/mdx/LanternGlowDiagram";
 import SolarOutputWeatherDiagram from "@/components/mdx/SolarOutputWeatherDiagram";
+import CondensationDiagram from "@/components/mdx/CondensationDiagram";
+import StaticDischargeDiagram from "@/components/mdx/StaticDischargeDiagram";
+import LintFormationDiagram from "@/components/mdx/LintFormationDiagram";
+import MoldSmokeDiagram from "@/components/mdx/MoldSmokeDiagram";
 import DisasterKitCategoryGrid from "@/components/mdx/DisasterKitCategoryGrid";
 import { siteConfig } from "@/lib/site-config";
 import { getAllPosts, getPostBySlug, getRelatedPosts, getPrevNextPosts } from "@/lib/posts";
@@ -100,6 +105,7 @@ const mdxComponents = {
   RadarCompare,
   AncWaveDiagram,
   SpecBarChart,
+  CostMatrix,
   PenTabletDiagram,
   ResponseTimeDiagram,
   BackupRuleDiagram,
@@ -151,6 +157,10 @@ const mdxComponents = {
   MaintenanceCycleDiagram,
   LanternGlowDiagram,
   SolarOutputWeatherDiagram,
+  CondensationDiagram,
+  StaticDischargeDiagram,
+  LintFormationDiagram,
+  MoldSmokeDiagram,
   DisasterKitCategoryGrid,
   CleaningToolUsesDiagram,
   MouseSoleWearDiagram,
