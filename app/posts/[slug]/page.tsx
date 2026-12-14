@@ -18,6 +18,10 @@ import PrevNextNav from "@/components/PrevNextNav";
 import PopularPosts from "@/components/PopularPosts";
 import FloatingAffiliateBar from "@/components/FloatingAffiliateBar";
 import ReadingPulse from "@/components/ReadingPulse";
+import ReadingProgress from "@/components/ReadingProgress";
+import ListenButton from "@/components/ListenButton";
+import FontSizeToggle from "@/components/FontSizeToggle";
+import StrollNext from "@/components/StrollNext";
 import FaqSection from "@/components/FaqSection";
 import NexiaryScoreCard from "@/components/NexiaryScoreCard";
 import AuthorBio from "@/components/AuthorBio";
@@ -222,6 +226,13 @@ export default function PostPage({ params }: { params: { slug: string } }) {
     siteConfig.categories.find((c) => c.slug === post.frontmatter.category)?.label ??
     post.frontmatter.category;
   const related = getRelatedPosts(post);
+  const strollPosts = getAllPosts().map((p) => ({
+    slug: p.slug,
+    title: p.frontmatter.title,
+    categoryLabel:
+      siteConfig.categories.find((c) => c.slug === p.frontmatter.category)?.label ??
+      p.frontmatter.category,
+  }));
   const { newer: newerPost, older: olderPost } = getPrevNextPosts(post);
 
   // 検索から来た読者は「結論の1台」まで長い記事を読み進めないことが多い。
@@ -298,6 +309,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
 
   return (
     <Container className="py-12">
+      <ReadingProgress totalMinutes={readingMinutes(post.content)} />
       <StampRecorder slug={post.slug} />
       <script
         type="application/ld+json"
@@ -357,6 +369,8 @@ export default function PostPage({ params }: { params: { slug: string } }) {
             約{readingMinutes(post.content)}分で読めます
           </span>
           <BookmarkButton slug={post.slug} />
+          <ListenButton />
+          <FontSizeToggle />
           <ShareButtons title={post.frontmatter.title} />
         </div>
 
@@ -418,6 +432,8 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       )}
 
       {post.frontmatter.faq && <FaqSection items={post.frontmatter.faq} />}
+
+      <StrollNext posts={strollPosts} currentSlug={post.slug} />
 
       <PrevNextNav newer={newerPost} older={olderPost} />
 

@@ -4,6 +4,7 @@ import Container from "@/components/Container";
 import PostCard from "@/components/PostCard";
 import PopularPosts from "@/components/PopularPosts";
 import DailyTrivia from "@/components/DailyTrivia";
+import DailyQuiz from "@/components/DailyQuiz";
 import SeasonalShelf from "@/components/SeasonalShelf";
 import TroubleDiagnosis from "@/components/TroubleDiagnosis";
 import PollCard from "@/components/PollCard";
@@ -319,7 +320,8 @@ export default function HomePage() {
 
       <section className="border-t border-line bg-paper-card">
         <Container className="py-14">
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <DailyQuiz />
             <DailyTrivia />
             <section className="catalog-card flex h-full flex-col p-6" aria-label="館内日誌">
               <div className="flex items-baseline justify-between">
