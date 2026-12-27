@@ -22,6 +22,7 @@ import ReadingProgress from "@/components/ReadingProgress";
 import ListenButton from "@/components/ListenButton";
 import FontSizeToggle from "@/components/FontSizeToggle";
 import StrollNext from "@/components/StrollNext";
+import AudioGuide from "@/components/AudioGuide";
 import FaqSection from "@/components/FaqSection";
 import NexiaryScoreCard from "@/components/NexiaryScoreCard";
 import AuthorBio from "@/components/AuthorBio";
@@ -218,6 +219,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
+
+const AUDIO_GUIDES: Record<string, string> = {
+  "bos-deodorizing-bag-guide": "/audio/bos-guide.mp3",
+  "flushable-toilet-brush-guide": "/audio/toilet-brush-guide.mp3",
+  "futon-dryer-guide": "/audio/futon-dryer-guide.mp3",
+};
+
 export default function PostPage({ params }: { params: { slug: string } }) {
   const post = getPostBySlug(params.slug);
   if (!post || post.frontmatter.draft) notFound();
@@ -373,6 +381,15 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           <FontSizeToggle />
           <ShareButtons title={post.frontmatter.title} />
         </div>
+
+        {AUDIO_GUIDES[post.slug] && (
+          <div className="mt-4">
+            <AudioGuide
+              src={AUDIO_GUIDES[post.slug]}
+              label="おすすめポイントを聞く"
+            />
+          </div>
+        )}
 
         {getEnglishPostByJaSlug(post.slug) && (
           <p className="mt-3 font-body text-sm">

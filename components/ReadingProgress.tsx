@@ -23,7 +23,7 @@ export default function ReadingProgress({ totalMinutes }: { totalMinutes: number
   const remain = Math.max(0, Math.ceil(totalMinutes * (1 - ratio)));
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-40" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-[60]" aria-hidden="true">
       <div className="h-1 bg-line/40">
         <div
           className="h-full bg-stamp transition-[width] duration-150"

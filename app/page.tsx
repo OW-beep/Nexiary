@@ -4,13 +4,13 @@ import Container from "@/components/Container";
 import PostCard from "@/components/PostCard";
 import PopularPosts from "@/components/PopularPosts";
 import DailyTrivia from "@/components/DailyTrivia";
-import DailyQuiz from "@/components/DailyQuiz";
 import SeasonalShelf from "@/components/SeasonalShelf";
 import TroubleDiagnosis from "@/components/TroubleDiagnosis";
 import PollCard from "@/components/PollCard";
 import VisitStamps from "@/components/VisitStamps";
 import { operationLog } from "@/lib/operation-log";
 import RandomCardDraw from "@/components/RandomCardDraw";
+import AudioGuide from "@/components/AudioGuide";
 import AdSlot from "@/components/AdSlot";
 import { siteConfig } from "@/lib/site-config";
 import { getAllPosts } from "@/lib/posts";
@@ -73,6 +73,9 @@ export default function HomePage() {
             </Link>
             <div className="mt-6">
               <RandomCardDraw posts={drawablePosts} />
+            </div>
+            <div className="mt-4">
+              <AudioGuide src="/audio/top-guide.mp3" label="音声ガイドを聞く" />
             </div>
           </div>
 
@@ -321,7 +324,6 @@ export default function HomePage() {
       <section className="border-t border-line bg-paper-card">
         <Container className="py-14">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <DailyQuiz />
             <DailyTrivia />
             <section className="catalog-card flex h-full flex-col p-6" aria-label="館内日誌">
               <div className="flex items-baseline justify-between">
