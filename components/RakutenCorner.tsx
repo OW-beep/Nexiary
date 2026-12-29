@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/lib/site-config";
 
 const DISMISS_KEY = "nx_rakuten_dismissed_until";
@@ -13,6 +14,10 @@ const DISMISS_DAYS = 7;
 // 閉じると7日間は再表示しない（毎回消すストレスを避けつつ、時間が経てば思い出してもらう）。
 export default function RakutenCorner() {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+  // 記事ページでは商品CTA（追従バー／カード）が主役。汎用の楽天コーナーを重ねると
+  // スマホ下部で競合し、どちらを押せばよいか分からなくなるため記事では出さない。
+  const isArticlePage = pathname?.startsWith("/posts/") ?? false;
 
   useEffect(() => {
     if (!siteConfig.rakuten.enabled || !siteConfig.rakuten.href) return;
@@ -26,6 +31,7 @@ export default function RakutenCorner() {
     return () => clearTimeout(timer);
   }, []);
 
+  if (isArticlePage) return null;
   if (!siteConfig.rakuten.enabled || !siteConfig.rakuten.href) return null;
 
   const dismiss = () => {
@@ -42,8 +48,9 @@ export default function RakutenCorner() {
 
   return (
     <div
+      data-placement="corner"
       className={`fixed bottom-4 left-4 z-40 transition-all duration-500 ease-out ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"
+        visible ? "translate-y-0 opacity-100" : "invisible translate-y-4 opacity-0 pointer-events-none"
       }`}
       aria-hidden={!visible}
     >
@@ -52,7 +59,7 @@ export default function RakutenCorner() {
           type="button"
           onClick={dismiss}
           aria-label="閉じる"
-          className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-paper text-ink-soft hover:text-ink"
+          className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-paper text-ink-soft hover:text-ink"
         >
           <X size={12} strokeWidth={2} />
         </button>
@@ -64,7 +71,7 @@ export default function RakutenCorner() {
           href={siteConfig.rakuten.href}
           target="_blank"
           rel="nofollow sponsored noopener noreferrer"
-          className="mt-2.5 flex w-full items-center justify-center rounded-card bg-ink px-3 py-1.5 font-body text-xs text-paper transition-opacity hover:opacity-90"
+          className="mt-2.5 flex min-h-[44px] w-full items-center justify-center rounded-card bg-ink px-3 py-2.5 font-body text-sm text-paper transition-opacity hover:opacity-90"
         >
           {siteConfig.rakuten.label}
         </Link>

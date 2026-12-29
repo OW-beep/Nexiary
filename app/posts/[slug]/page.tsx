@@ -97,8 +97,28 @@ import StaticDischargeDiagram from "@/components/mdx/StaticDischargeDiagram";
 import LintFormationDiagram from "@/components/mdx/LintFormationDiagram";
 import MoldSmokeDiagram from "@/components/mdx/MoldSmokeDiagram";
 import DisasterKitCategoryGrid from "@/components/mdx/DisasterKitCategoryGrid";
-import { siteConfig } from "@/lib/site-config";
-import { getAllPosts, getPostBySlug, getRelatedPosts, getPrevNextPosts } from "@/lib/posts";
+import { categoryLabelOf, siteConfig } from "@/lib/site-config";
+import {
+  getAllPosts,
+  getPostBySlug,
+  getRelatedPosts,
+  getPrevNextPosts,
+  getStrollCandidates,
+  getTagCounts,
+  isFuturePost,
+} from "@/lib/posts";
+import {
+  ctaLabelFor,
+  experienceKindOf,
+  extractAffiliateCards,
+  extractToc,
+  hasAffiliateLink,
+  hasPrNotice,
+  headingId,
+  isAffiliateHref,
+  isHealthTopic,
+  parsePriceYen,
+} from "@/lib/article";
 import { getEnglishPostByJaSlug } from "@/lib/posts-en";
 
 const mdxComponents = {
@@ -179,13 +199,77 @@ const mdxComponents = {
   AlphaRiceCookTimeDiagram,
 };
 
+// MDX内の生<img>（A8バナー等174枚）にlazy loadingを一律付与し、
+// 外部リンクにはrel/targetと計測用placementを補う。h2には目次用アンカーIDを付ける。
+// ASP計測画像はnext/image最適化を通すと計測が壊れる可能性があるため生<img>維持が正しい。
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (node && typeof node === "object" && "props" in node) {
+    return textOf((node as { props: { children?: React.ReactNode } }).props.children);
+  }
+  return "";
+}
+
+function makeMdxComponents() {
+  const seen = new Map<string, number>();
+  return {
+    ...mdxComponents,
+    h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
+      const base = headingId(textOf(children));
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      const id = count === 0 ? base : `${base}-${count + 1}`;
+      return (
+        <h2 id={id} className="scroll-mt-36" {...props}>
+          {children}
+        </h2>
+      );
+    },
+    img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img loading="lazy" decoding="async" alt={props.alt ?? ""} {...props} />
+    ),
+    a: ({ href = "", children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+      const isExternal = /^https?:\/\//.test(href);
+      if (!isExternal) {
+        return (
+          <a href={href} {...props}>
+            {children}
+          </a>
+        );
+      }
+      const affiliate = isAffiliateHref(href);
+      const hasImage =
+        Array.isArray(children) || (children && typeof children === "object")
+          ? textOf(children) === "" && Boolean(children)
+          : false;
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel={affiliate ? "nofollow sponsored noopener noreferrer" : "noopener noreferrer"}
+          data-placement={affiliate ? (hasImage ? "banner" : "body-link") : undefined}
+          {...props}
+        >
+          {children}
+        </a>
+      );
+    },
+  };
+}
+
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
 }
 
+// 未知slug・未来日記事をオンデマンド生成で公開しない
+// （旧実装は未来日記事が直接URLで表示できてしまった）
+export const dynamicParams = false;
+
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const post = getPostBySlug(params.slug);
-  if (!post) return {};
+  if (!post || post.frontmatter.draft || isFuturePost(post)) return {};
   return {
     // 検索結果ではタイトルが約30字で切れるため、末尾に「｜Nexiary」を足さず、検索語を含む記事タイトルをそのまま使う
     title: { absolute: post.frontmatter.title },
@@ -198,6 +282,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
             languages: {
               ja: `/posts/${post.slug}`,
               en: `/en/posts/${getEnglishPostByJaSlug(post.slug)!.slug}`,
+              "x-default": `/posts/${post.slug}`,
             },
           }
         : {}),
@@ -205,16 +290,21 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     openGraph: {
       type: "article",
       url: `/posts/${post.slug}`,
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
       title: post.frontmatter.title,
       description: post.frontmatter.description,
       publishedTime: post.frontmatter.date,
       modifiedTime: post.frontmatter.updated ?? post.frontmatter.date,
-      images: post.frontmatter.cover ? [post.frontmatter.cover] : undefined,
+      images: [post.frontmatter.cover ?? "/opengraph-image"],
     },
     twitter: {
       card: "summary_large_image",
+      site: siteConfig.twitterHandle,
+      creator: siteConfig.twitterHandle,
       title: post.frontmatter.title,
       description: post.frontmatter.description,
+      images: [post.frontmatter.cover ?? "/opengraph-image"],
     },
   };
 }
@@ -228,38 +318,93 @@ const AUDIO_GUIDES: Record<string, string> = {
 
 export default function PostPage({ params }: { params: { slug: string } }) {
   const post = getPostBySlug(params.slug);
-  if (!post || post.frontmatter.draft) notFound();
+  // draft・未来日記事は直接URLでも表示しない
+  if (!post || post.frontmatter.draft || isFuturePost(post)) notFound();
 
-  const categoryLabel =
-    siteConfig.categories.find((c) => c.slug === post.frontmatter.category)?.label ??
-    post.frontmatter.category;
+  const categorySlug = post.frontmatter.category;
+  const categoryLabel = categoryLabelOf(categorySlug);
   const related = getRelatedPosts(post);
-  const strollPosts = getAllPosts().map((p) => ({
+  const tagCounts = getTagCounts();
+  // 館内散歩はサーバーで12本に絞り、初期3本をSSR描画する（全記事リスト埋め込み廃止）
+  const strollPosts = getStrollCandidates(post.slug).map((p) => ({
     slug: p.slug,
     title: p.frontmatter.title,
-    categoryLabel:
-      siteConfig.categories.find((c) => c.slug === p.frontmatter.category)?.label ??
-      p.frontmatter.category,
+    categoryLabel: categoryLabelOf(p.frontmatter.category),
   }));
   const { newer: newerPost, older: olderPost } = getPrevNextPosts(post);
+  const englishPost = getEnglishPostByJaSlug(post.slug);
 
-  // 検索から来た読者は「結論の1台」まで長い記事を読み進めないことが多い。
-  // 記事内で最初に出てくるアフィリエイトカードにアンカー(#pick)を付け、冒頭からジャンプできるようにする。
-  const hasPick = post.content.includes("<AffiliateCard");
-  const articleSource = hasPick
-    ? post.content.replace("<AffiliateCard", '<AffiliateCard id="pick"')
-    : post.content;
+  // 本文中のAffiliateCardを抽出し、追従バー・冒頭ボタン・末尾CTA・構造化データで再利用する
+  // （リンクURL・価格は既存のものだけを使い、新規生成しない）
+  const cards = extractAffiliateCards(post.content);
+  const firstCard = cards[0];
+  const lastCard = cards[cards.length - 1];
+  const hasPick = cards.length > 0;
 
+  // 追従バー：frontmatterにない記事（51本）は最初のカードから自動生成する
+  const floatingAd =
+    post.frontmatter.floatingAd ??
+    (firstCard
+      ? {
+          name: firstCard.name,
+          description: firstCard.price
+            ? `${firstCard.price}｜${firstCard.description}`
+            : firstCard.description,
+          href: firstCard.href,
+          cta: firstCard.cta,
+        }
+      : undefined);
+
+  // 末尾CTA再掲：最後のカードが本文の後半（85%以降）に既にある場合は重複させない
+  const showEndCard = Boolean(lastCard && lastCard.position < 0.85);
+
+  // PR表記：本文にない記事はテンプレートで冒頭に自動挿入し、ある記事は重複させない。
+  // 既存の手書きPR行は小さく薄い（text-xs italic）ため、読みやすい大きさへ置き換える。
+  const showPrNotice = hasAffiliateLink(post.content) && !hasPrNotice(post.content);
+  let articleSource = post.content.replace(
+    /not-prose text-xs italic text-ink-soft\/70/g,
+    "not-prose text-sm text-ink-soft"
+  );
+  // 最初のカードにアンカー(#pick)を付け、冒頭からジャンプできるようにする
+  if (hasPick) {
+    articleSource = articleSource.replace("<AffiliateCard", '<AffiliateCard id="pick"');
+  }
+
+  // E-E-A-T：体験談の有無を判定し、ガイド記事には冒頭注記を自動表示する
+  const experience = experienceKindOf(post.content, Boolean(post.frontmatter.nexiaryScore));
+  const health = isHealthTopic(
+    post.frontmatter.title,
+    post.frontmatter.description,
+    post.frontmatter.tags ?? []
+  );
+  const toc = extractToc(post.content);
+
+  const authorJsonLd = {
+    "@type": "Person",
+    name: siteConfig.author.name,
+    url: `${siteConfig.url}/about`,
+    sameAs: [siteConfig.twitterUrl],
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.frontmatter.title,
     description: post.frontmatter.description,
+    image: post.frontmatter.cover ?? `${siteConfig.url}/opengraph-image`,
+    inLanguage: "ja",
+    articleSection: categoryLabel,
+    keywords: (post.frontmatter.tags ?? []).join(", "),
     datePublished: post.frontmatter.date,
     dateModified: post.frontmatter.updated ?? post.frontmatter.date,
     mainEntityOfPage: `${siteConfig.url}/posts/${post.slug}`,
-    author: { "@type": "Organization", name: siteConfig.name },
-    publisher: { "@type": "Organization", name: siteConfig.name },
+    author: authorJsonLd,
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: siteConfig.url,
+      logo: { "@type": "ImageObject", url: `${siteConfig.url}/icon` },
+      sameAs: [siteConfig.twitterUrl],
+    },
   };
 
   const breadcrumbJsonLd = {
@@ -271,7 +416,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         "@type": "ListItem",
         position: 2,
         name: categoryLabel,
-        item: `${siteConfig.url}/category/${post.frontmatter.category}`,
+        item: `${siteConfig.url}/category/${categorySlug}`,
       },
       {
         "@type": "ListItem",
@@ -296,13 +441,26 @@ export default function PostPage({ params }: { params: { slug: string } }) {
 
   // Nexiary Score（frontmatter）が設定されている記事はReviewの構造化データも出す。
   // ratingValueはNexiary Scoreの合計をそのまま100点満点で使う（星5段階への変換はしない）。
+  // 画像・価格はカードに既にある場合だけ追加する（価格の捏造・陳腐化を避けるため）。
+  const reviewPrice = parsePriceYen(firstCard?.price);
   const reviewJsonLd = post.frontmatter.nexiaryScore
     ? {
         "@context": "https://schema.org",
         "@type": "Review",
         itemReviewed: {
           "@type": "Product",
-          name: post.frontmatter.reviewProduct ?? post.frontmatter.title,
+          name: post.frontmatter.reviewProduct ?? firstCard?.name ?? post.frontmatter.title,
+          ...(firstCard?.image ? { image: firstCard.image } : {}),
+          ...(reviewPrice && firstCard
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  price: reviewPrice,
+                  priceCurrency: "JPY",
+                  url: firstCard.href,
+                },
+              }
+            : {}),
         },
         reviewRating: {
           "@type": "Rating",
@@ -310,13 +468,14 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           bestRating: 100,
           worstRating: 0,
         },
-        author: { "@type": "Organization", name: siteConfig.name },
+        reviewBody: post.frontmatter.description,
+        author: authorJsonLd,
         datePublished: post.frontmatter.date,
       }
     : null;
 
   return (
-    <Container className="py-12">
+    <Container className="py-6 sm:py-12">
       <ReadingProgress totalMinutes={readingMinutes(post.content)} />
       <StampRecorder slug={post.slug} />
       <script
@@ -342,72 +501,94 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <Breadcrumbs
         items={[
           { label: "ホーム", href: "/" },
-          { label: categoryLabel, href: `/category/${post.frontmatter.category}` },
-          { label: post.frontmatter.title },
+          { label: categoryLabel, href: `/category/${categorySlug}` },
+          // スマホではタイトル全文でパンくずが2行化するため、末尾は省略表示にする
+          { label: "この記事" },
         ]}
       />
 
-      <article className={`mt-6 max-w-3xl ${post.frontmatter.floatingAd ? "pb-20" : ""}`}>
-        <span className="index-tab">{categoryLabel}</span>
-        <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
+      <article className={`mt-4 max-w-3xl sm:mt-6 ${floatingAd ? "pb-24" : ""}`}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/category/${categorySlug}`} className="index-tab hover:opacity-80">
+            {categoryLabel}
+          </Link>
+          {experience === "experienced" && <span className="index-tab">実体験レビュー</span>}
+          {experience === "guide" && <span className="index-tab">ガイド</span>}
+        </div>
+        <h1 className="mt-3 font-display text-2xl leading-tight text-ink sm:text-4xl">
           {post.frontmatter.title}
         </h1>
-        <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-ink-soft">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-ink-soft">
           <time dateTime={post.frontmatter.date}>{post.frontmatter.date}</time>
           {post.frontmatter.updated && post.frontmatter.updated !== post.frontmatter.date && (
             <span>
               更新: <time dateTime={post.frontmatter.updated}>{post.frontmatter.updated}</time>
             </span>
           )}
-          <div className="flex gap-2">
-            {post.frontmatter.tags?.map((t) => (
-              <a key={t} href={`/tag/${encodeURIComponent(t)}`} className="hover:text-stamp">
-                #{t}
-              </a>
-            ))}
+          <span>約{readingMinutes(post.content)}分で読めます</span>
+          <ReadingPulse slug={post.slug} />
+          <div className="flex flex-wrap gap-2">
+            {post.frontmatter.tags?.map((t) =>
+              // 3記事未満のタグはnoindexの行き止まりになるためリンクしない（表示のみ）
+              (tagCounts.get(t) ?? 0) >= 3 ? (
+                <a key={t} href={`/tag/${encodeURIComponent(t)}`} className="hover:text-stamp">
+                  #{t}
+                </a>
+              ) : (
+                <span key={t}>#{t}</span>
+              )
+            )}
           </div>
         </div>
 
-        <div className="mt-3">
-          <ReadingPulse slug={post.slug} />
-        </div>
+        {showPrNotice && (
+          <p className="mt-3 font-body text-sm text-ink-soft">
+            ※本記事にはアフィリエイト広告を含みます。
+          </p>
+        )}
+        {experience === "guide" && (
+          <p className="mt-3 rounded-card border border-line bg-paper-card px-4 py-3 font-body text-sm leading-relaxed text-ink-soft">
+            本記事は公式情報等をもとにしたガイドです。実際に試したレビューではありません。価格・仕様は変わることがあるため、購入前に公式・商品ページで最新情報をご確認ください。
+          </p>
+        )}
 
+        {/* ツールバーは「聞く・文字サイズ」だけに絞る。
+            シェア・本棚は読み終えた人の操作なので記事末尾へ移し、冒頭の積み上げを圧縮する。 */}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-line/70 py-3">
-          <span className="font-mono text-xs text-ink-soft">
-            約{readingMinutes(post.content)}分で読めます
-          </span>
-          <BookmarkButton slug={post.slug} />
           <ListenButton />
           <FontSizeToggle />
-          <ShareButtons title={post.frontmatter.title} />
+          {englishPost && (
+            <Link
+              href={`/en/posts/${englishPost.slug}`}
+              className="font-body text-sm text-stamp hover:underline"
+            >
+              Read in English →
+            </Link>
+          )}
         </div>
 
         {AUDIO_GUIDES[post.slug] && (
           <div className="mt-4">
-            <AudioGuide
-              src={AUDIO_GUIDES[post.slug]}
-              label="おすすめポイントを聞く"
-            />
+            <AudioGuide src={AUDIO_GUIDES[post.slug]} label="おすすめポイントを聞く" />
           </div>
         )}
 
-        {getEnglishPostByJaSlug(post.slug) && (
-          <p className="mt-3 font-body text-sm">
-            <Link
-              href={`/en/posts/${getEnglishPostByJaSlug(post.slug)!.slug}`}
-              className="text-stamp hover:underline"
-            >
-              Read in English →
-            </Link>
-          </p>
-        )}
-
-        {hasPick && (
+        {hasPick && firstCard && (
           <a
             href="#pick"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-card border border-stamp/40 bg-stamp/5 px-3.5 py-2 font-body text-xs text-stamp transition-colors hover:bg-stamp/10 sm:text-sm"
+            data-placement="hero-button"
+            className="mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-card border border-stamp/40 bg-stamp/5 px-4 py-3 font-body text-sm text-stamp transition-colors hover:bg-stamp/10"
           >
-            紹介している商品を先に見る ↓
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{firstCard.name}</span>
+              <span className="block text-xs">
+                {firstCard.price ? `${firstCard.price}｜` : ""}
+                {ctaLabelFor(firstCard.href, firstCard.cta)} ↓
+              </span>
+            </span>
+            <span aria-hidden="true" className="shrink-0 text-base">
+              ↓
+            </span>
           </a>
         )}
 
@@ -415,12 +596,32 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           <NexiaryScoreCard score={post.frontmatter.nexiaryScore} />
         )}
 
+        {toc.length >= 3 && (
+          <details className="catalog-card mt-4 p-4">
+            <summary className="flex min-h-[44px] cursor-pointer items-center font-display text-base text-ink">
+              目次
+            </summary>
+            <ol className="mt-2 flex flex-col">
+              {toc.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    className="flex min-h-[40px] items-center font-body text-sm text-ink-soft hover:text-stamp"
+                  >
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+
         <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_TOP ?? ""} />
 
-        <div className="prose prose-neutral mt-8 max-w-none prose-headings:font-display prose-headings:text-ink prose-a:text-stamp prose-img:rounded-card">
+        <div className="prose prose-neutral mt-6 max-w-none prose-headings:font-display prose-headings:text-ink prose-a:text-stamp prose-img:rounded-card sm:mt-8">
           <MDXRemote
             source={articleSource}
-            components={mdxComponents}
+            components={makeMdxComponents()}
             options={{
               // content/posts配下は自分で書いた記事のみを置く前提（第三者の投稿は受け付けない）。
               // RankingList等のコンポーネントにJS式（配列props）を渡すためblockJS:falseにしつつ、
@@ -430,12 +631,33 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           />
         </div>
 
+        {/* 読み終えた地点の購入CTA：最後のカードを末尾に再掲する */}
+        {showEndCard && lastCard && (
+          <section aria-label="紹介した商品" className="mt-10">
+            <h2 className="font-display text-xl text-ink">紹介した商品はこちら</h2>
+            <AffiliateCard {...lastCard} placement="end-card" />
+          </section>
+        )}
+
+        {health && (
+          <p className="mt-8 rounded-card border border-line bg-paper-card px-4 py-3 font-body text-sm leading-relaxed text-ink-soft">
+            ※健康に関する内容は一般的な情報の紹介であり、診断や治療を目的としたものではありません。症状が気になる場合や、痛み・不調が続く場合は、医療機関にご相談ください。
+          </p>
+        )}
+
         <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE ?? ""} />
-        <AuthorBio />
-        <div className="mt-8 border-t border-line/70 pt-5">
-          <ShareButtons title={post.frontmatter.title} />
-        </div>
       </article>
+
+      {/* 末尾の並び：FAQ（本文の続き）→著者→シェア/本棚→関連→散歩→前後→人気 */}
+      {post.frontmatter.faq && <FaqSection items={post.frontmatter.faq} />}
+
+      <div className="max-w-3xl">
+        <AuthorBio />
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line/70 pt-5">
+          <ShareButtons title={post.frontmatter.title} />
+          <BookmarkButton slug={post.slug} />
+        </div>
+      </div>
 
       {related.length > 0 && (
         <section className="mt-14 max-w-3xl">
@@ -448,9 +670,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         </section>
       )}
 
-      {post.frontmatter.faq && <FaqSection items={post.frontmatter.faq} />}
-
-      <StrollNext posts={strollPosts} currentSlug={post.slug} />
+      <StrollNext posts={strollPosts} />
 
       <PrevNextNav newer={newerPost} older={olderPost} />
 
@@ -458,7 +678,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         <PopularPosts />
       </div>
 
-      {post.frontmatter.floatingAd && <FloatingAffiliateBar {...post.frontmatter.floatingAd} />}
+      {floatingAd && <FloatingAffiliateBar {...floatingAd} />}
     </Container>
   );
 }

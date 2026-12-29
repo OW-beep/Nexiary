@@ -18,12 +18,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     posts[0] ? modifiedOf(posts[0]) : "2026-07-01"
   );
 
-  const staticPages = ["", "/posts", "/category", "/search", "/about", "/contact", "/privacy-policy", "/terms", "/site-map", "/log", "/tools", "/tools/diffflow"].map(
-    (path) => ({
-      url: `${siteConfig.url}${path}`,
-      lastModified: toDate(latest),
-    })
-  );
+  // 静的ページ：noindexの /search は載せない（矛盾シグナルになる）。
+  // indexableな /diagnosis・/shelf は載せる。
+  // lastmodは、記事の増減で中身が変わる一覧系（トップ・記事一覧・サイトマップ）だけ
+  // 最新記事日とし、規約等の固定ページは省略する（記事公開のたびに「更新」扱いにしない）。
+  const dynamicStaticPages = ["", "/posts", "/category", "/site-map", "/log"].map((path) => ({
+    url: `${siteConfig.url}${path}`,
+    lastModified: toDate(latest),
+  }));
+  const fixedStaticPages = [
+    "/diagnosis",
+    "/shelf",
+    "/about",
+    "/contact",
+    "/privacy-policy",
+    "/terms",
+    "/tools",
+    "/tools/diffflow",
+    "/manga",
+  ].map((path) => ({ url: `${siteConfig.url}${path}` }));
 
   const categoryPages = siteConfig.categories
     .filter((c) => posts.some((p) => p.frontmatter.category === c.slug))
@@ -37,28 +50,41 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const tagPages = getAllTags()
     .filter((tag) => posts.filter((p) => p.frontmatter.tags?.includes(tag)).length >= 3)
     .map((tag) => ({
-    url: `${siteConfig.url}/tag/${encodeURIComponent(tag)}`,
-    lastModified: toDate(
-      posts
-        .filter((p) => p.frontmatter.tags?.includes(tag))
-        .map(modifiedOf)
-        .sort()
-        .reverse()[0]
-    ),
-  }));
+      url: `${siteConfig.url}/tag/${encodeURIComponent(tag)}`,
+      lastModified: toDate(
+        posts
+          .filter((p) => p.frontmatter.tags?.includes(tag))
+          .map(modifiedOf)
+          .sort()
+          .reverse()[0]
+      ),
+    }));
 
   const postPages = posts.map((post) => ({
     url: `${siteConfig.url}/posts/${post.slug}`,
     lastModified: toDate(modifiedOf(post)),
   }));
 
+  const englishPosts = getAllEnglishPosts();
   const englishPages = [
-    { url: `${siteConfig.url}/en`, lastModified: toDate(latest) },
-    ...getAllEnglishPosts().map((p) => ({
+    {
+      url: `${siteConfig.url}/en`,
+      ...(englishPosts[0]
+        ? { lastModified: toDate(englishPosts[0].frontmatter.updated ?? englishPosts[0].frontmatter.date) }
+        : {}),
+    },
+    ...englishPosts.map((p) => ({
       url: `${siteConfig.url}/en/posts/${p.slug}`,
       lastModified: toDate(p.frontmatter.updated ?? p.frontmatter.date),
     })),
   ];
 
-  return [...staticPages, ...categoryPages, ...tagPages, ...postPages, ...englishPages];
+  return [
+    ...dynamicStaticPages,
+    ...fixedStaticPages,
+    ...categoryPages,
+    ...tagPages,
+    ...postPages,
+    ...englishPages,
+  ];
 }

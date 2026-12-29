@@ -11,13 +11,27 @@ export function generateStaticParams() {
   return siteConfig.categories.map((c) => ({ slug: c.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: { slug: string };
+  searchParams: { page?: string };
+}): Metadata {
   const category = siteConfig.categories.find((c) => c.slug === params.slug);
   if (!category) return {};
+  const page = Number(searchParams.page ?? "1") || 1;
   return {
-    title: `${category.label}の記事一覧`,
+    title:
+      page > 1
+        ? `${category.label}の記事一覧（${page}ページ目）`
+        : `${category.label}の記事一覧`,
     description: `${siteConfig.name}の「${category.label}」カテゴリの記事一覧です。実際に使ってみたレビュー、選び方、使い方のガイドを新着順にまとめています。`,
-    alternates: { canonical: `/category/${category.slug}` },
+    // ページごとに自己canonical（旧実装は全ページ1ページ目を指していた）
+    alternates: {
+      canonical:
+        page > 1 ? `/category/${category.slug}?page=${page}` : `/category/${category.slug}`,
+    },
   };
 }
 
@@ -32,7 +46,11 @@ export default function CategoryPage({
   if (!category) notFound();
 
   const page = Number(searchParams.page ?? "1") || 1;
-  const { items, currentPage, totalPages } = paginate(getPostsByCategory(category.slug), page);
+  const { items, currentPage, totalPages, isOutOfRange } = paginate(
+    getPostsByCategory(category.slug),
+    page
+  );
+  if (isOutOfRange) notFound();
 
   return (
     <Container className="py-12">

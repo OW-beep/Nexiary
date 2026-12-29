@@ -12,8 +12,17 @@ import { operationLog } from "@/lib/operation-log";
 import RandomCardDraw from "@/components/RandomCardDraw";
 import AudioGuide from "@/components/AudioGuide";
 import AdSlot from "@/components/AdSlot";
-import { siteConfig } from "@/lib/site-config";
+import type { Metadata } from "next";
+import { navCategories, siteConfig } from "@/lib/site-config";
 import { getAllPosts } from "@/lib/posts";
+
+// 英語トップと相互にhreflangを張る（旧実装は日本語トップ側に宣言がなく非相互だった）
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    languages: { ja: "/", en: "/en", "x-default": "/" },
+  },
+};
 
 export default function HomePage() {
   const allPosts = getAllPosts();
@@ -54,7 +63,7 @@ export default function HomePage() {
               {siteConfig.description}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {siteConfig.categories.slice(0, 4).map((c) => (
+              {navCategories.map((c) => (
                 <Link
                   key={c.slug}
                   href={`/category/${c.slug}`}
@@ -84,11 +93,18 @@ export default function HomePage() {
             <p className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">
               Catalog Card
             </p>
-            <p className="mt-8 font-display text-lg text-ink">
-              {latest[0]?.frontmatter.title ?? "最初の発見を記録中…"}
-            </p>
+            {latest[0] ? (
+              <Link
+                href={`/posts/${latest[0].slug}`}
+                className="mt-8 block font-display text-lg text-ink hover:text-stamp"
+              >
+                {latest[0].frontmatter.title}
+              </Link>
+            ) : (
+              <p className="mt-8 font-display text-lg text-ink">最初の発見を記録中…</p>
+            )}
             <p className="mt-6 font-mono text-xs text-stamp">
-              ENTRY&nbsp;#{String(latest.length).padStart(3, "0")}
+              ENTRY&nbsp;#{String(allPosts.length).padStart(3, "0")}
             </p>
           </div>
         </Container>

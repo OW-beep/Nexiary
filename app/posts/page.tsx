@@ -1,15 +1,26 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PostCard from "@/components/PostCard";
 import Pagination from "@/components/Pagination";
 import { getAllPosts, paginate } from "@/lib/posts";
 
-export const metadata: Metadata = {
-  title: "記事一覧",
-  description: "Nexiaryのすべての記事を新着順に掲載しています。",
-  alternates: { canonical: "/posts" },
-};
+// ページごとに自己canonical＋ページ番号入りタイトルにする。
+// 旧実装は ?page=2 でも canonical が1ページ目を指し、2ページ目以降が
+// 正規化されてインデックス対象から外れていた。
+export function generateMetadata({
+  searchParams,
+}: {
+  searchParams: { page?: string };
+}): Metadata {
+  const page = Number(searchParams.page ?? "1") || 1;
+  return {
+    title: page > 1 ? `記事一覧（${page}ページ目）` : "記事一覧",
+    description: "Nexiaryのすべての記事を新着順に掲載しています。",
+    alternates: { canonical: page > 1 ? `/posts?page=${page}` : "/posts" },
+  };
+}
 
 export default function PostsPage({
   searchParams,
@@ -17,7 +28,8 @@ export default function PostsPage({
   searchParams: { page?: string };
 }) {
   const page = Number(searchParams.page ?? "1") || 1;
-  const { items, currentPage, totalPages } = paginate(getAllPosts(), page);
+  const { items, currentPage, totalPages, isOutOfRange } = paginate(getAllPosts(), page);
+  if (isOutOfRange) notFound();
 
   return (
     <Container className="py-12">

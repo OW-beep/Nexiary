@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: { absolute: "Nexiary (English) | Gadget guides and buying tips from Japan" },
   description:
     "English guides from Nexiary, a Japanese gadget site: flight rules for power banks in Japan, buying guides for mouse skates, and news on new gadgets launching in Japan.",
-  alternates: { canonical: "/en", languages: { en: "/en", ja: "/" } },
+  alternates: { canonical: "/en", languages: { en: "/en", ja: "/", "x-default": "/" } },
 };
 
 export default function EnglishHome() {

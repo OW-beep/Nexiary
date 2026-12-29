@@ -1,34 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
-interface StrollPost {
+export interface StrollPost {
   slug: string;
   title: string;
   categoryLabel: string;
 }
 
-// 記事を読み終えたあとの「館内散歩」。関連記事とは別に、
-// 棚をぶらぶらする感覚でランダムに3枚引けるようにして、もう1本へつなげる。
-export default function StrollNext({
-  posts,
-  currentSlug,
-}: {
-  posts: StrollPost[];
-  currentSlug: string;
-}) {
-  const [picked, setPicked] = useState<StrollPost[]>([]);
+// 記事を読み終えたあとの「館内散歩」。
+// 候補はサーバー側で12本に絞って渡し（全記事リストの埋め込みを廃止）、
+// 初期表示の3本はSSRで描画する（旧実装はuseEffect抽選で初期HTMLにリンクがなかった）。
+// 「別の棚を見る」で候補プール内から引き直せる。
+export default function StrollNext({ posts }: { posts: StrollPost[] }) {
+  const [picked, setPicked] = useState<StrollPost[]>(() => posts.slice(0, 3));
+
+  if (posts.length === 0) return null;
 
   const draw = () => {
-    const pool = posts.filter((p) => p.slug !== currentSlug);
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    const shuffled = [...posts].sort(() => Math.random() - 0.5);
     setPicked(shuffled.slice(0, 3));
   };
-
-  useEffect(draw, [posts, currentSlug]);
-
-  if (picked.length === 0) return null;
 
   return (
     <section className="mt-14 max-w-3xl" aria-label="館内散歩">
@@ -55,7 +48,7 @@ export default function StrollNext({
       <button
         type="button"
         onClick={draw}
-        className="mt-4 rounded-card border border-line bg-paper px-4 py-2 font-body text-sm text-ink transition-colors hover:border-stamp hover:text-stamp"
+        className="mt-4 min-h-[44px] rounded-card border border-line bg-paper px-4 py-2 font-body text-sm text-ink transition-colors hover:border-stamp hover:text-stamp"
       >
         🔀 別の棚を見る
       </button>

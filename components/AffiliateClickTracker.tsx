@@ -37,11 +37,18 @@ export default function AffiliateClickTracker() {
             ? "a8"
             : "other";
 
+      // 位置情報：data-placement が付いた祖先（カード／追従バー／末尾再掲／コーナー等）を優先し、
+      // 無いものはバナー画像リンクか本文テキストリンクかで判別する。
+      const placement =
+        target.closest("[data-placement]")?.getAttribute("data-placement") ||
+        (target.querySelector("img") ? "banner" : "body-link");
+
       window.gtag("event", "affiliate_click", {
         link_url: href,
         page_path: window.location.pathname,
         link_text: target.textContent?.trim().slice(0, 60) || "",
         provider,
+        placement,
       });
     };
 

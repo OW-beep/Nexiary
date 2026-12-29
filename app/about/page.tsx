@@ -20,27 +20,31 @@ export default function AboutPage() {
       <div className="prose prose-neutral mt-8 max-w-2xl prose-headings:font-display prose-headings:text-ink prose-a:text-stamp">
         <p>{siteConfig.description}</p>
         <p>
-          {siteConfig.name} は「{siteConfig.tagline}」をコンセプトに、AI・ゲーム・ガジェット・Webサービスの中から、日々の暮らしや仕事に役立つ情報を選んで紹介しています。
+          {siteConfig.name} は「{siteConfig.tagline}」をコンセプトに、暮らしの困りごとを解決する生活便利グッズを中心に、ガジェット・Webサービス・AI・ゲームの中から、日々の暮らしや仕事に役立つ情報を選んで紹介しています。
         </p>
 
 
         <h2>運営者情報</h2>
         <ul>
           <li><strong>サイト名</strong>：Nexiary（ネクシアリー）。名前は Next + Diary + Library の造語です</li>
-          <li><strong>運営者</strong>：Nexiary運営者（個人運営）。2026年5月に開設しました</li>
-          <li><strong>発信テーマ</strong>：AI・ゲーム・ガジェット・Webサービスについて、「買う前に迷う」「使い方が分からない」「地味に困る」を、実際に試した結果と手順で解決すること</li>
+          <li><strong>運営者</strong>：Nexiary運営者（個人運営、30〜40代）。2026年5月に開設しました</li>
+          <li><strong>経歴・活動</strong>：普段はIT・デジタル分野の仕事で、業務効率化やツール選び・比較検討に関わっています。Excel差分比較ツール「DiffFlow」の開発・運営と、生活の困りごとを扱うショート動画の制作も行っています</li>
+          <li><strong>発信テーマ</strong>：暮らしの困りごと・生活便利グッズを中心に、ガジェット・Webサービス・AI・ゲームについて、「買う前に迷う」「使い方が分からない」「地味に困る」を、実際に試した結果と手順で解決すること</li>
+          <li><strong>X</strong>：<a href={siteConfig.twitterUrl} target="_blank" rel="noopener noreferrer">{siteConfig.twitterHandle}</a></li>
           <li><strong>運営方針</strong>：紹介する商品・サービスは、実際に使った体験か、公式情報などの一次情報を確認した内容だけを記事にします。提携の有無で評価を変えることはしません</li>
           <li><strong>連絡先</strong>：<Link href="/contact">お問い合わせページ</Link>にメールアドレスを掲載しています。記事の誤りのご指摘・取材・広告掲載のご相談はこちらへお願いします</li>
         </ul>
 
         <h2>運営者について</h2>
+        <p>{siteConfig.author.profile}</p>
         <p>
-          Nexiaryは個人運営のメディアです。運営者は、AI・ゲーム・ガジェット・Webサービスを実際に使いながら、「買う前に迷う」「使い方が分からない」「地味に困る」という場面を、比較と手順で3分で解決できる記事にしています。記事の題材は、実際に検索で読まれている悩みと、自分が使って確かめたことから選んでいます。
+          記事の題材は、実際に検索で読まれている悩みと、自分が買って使って確かめたことから選んでいます。紹介する商品は、安価な代用品で十分なケースと、少し高くても選ぶ意味があるケースの両方を書くようにしています。
         </p>
-        {/* 運営者情報の充実（AdSense審査の信頼シグナル）：
-            下の段落に、運営者のハンドルネーム・実績・発信の理由を具体的に書き足すと
-            さらに強くなります（本名は不要）。例：Nexiaryで111記事を執筆、Excel差分
-            比較ツールDiffFlowを開発・運営、など。書き足すまでは現状の段落でも公開可能です。 */}
+
+        <h2>Nexiary Score（評価スコア）について</h2>
+        <p>
+          一部のレビュー記事には「Nexiary Score」を付けています。実際に使用したうえでの運営者の主観評価で、実測データではありません。価格・性能・使いやすさ・コスパ・独自性の5軸を各20点、合計100点で採点しています。点数は「買って後悔しにくいか」の目安として、本文の良い点・気になった点とあわせてご覧ください。
+        </p>
         <h2>記事の種類</h2>
         <ul>
           <li>

@@ -13,11 +13,17 @@ export function generateStaticParams() {
   return getAllEnglishPosts().map((p) => ({ slug: p.slug }));
 }
 
+// 未知slug・未来日記事をオンデマンド生成で公開しない
+export const dynamicParams = false;
+
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const post = getEnglishPostBySlug(params.slug);
   if (!post) return {};
   const languages: Record<string, string> = { en: `/en/posts/${post.slug}` };
-  if (post.frontmatter.jaSlug) languages.ja = `/posts/${post.frontmatter.jaSlug}`;
+  if (post.frontmatter.jaSlug) {
+    languages.ja = `/posts/${post.frontmatter.jaSlug}`;
+    languages["x-default"] = `/posts/${post.frontmatter.jaSlug}`;
+  }
   return {
     title: { absolute: post.frontmatter.title },
     description: post.frontmatter.description,
@@ -41,7 +47,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 export default function EnglishPostPage({ params }: { params: { slug: string } }) {
   const post = getEnglishPostBySlug(params.slug);
-  if (!post) notFound();
+  if (
+    !post ||
+    post.frontmatter.draft ||
+    new Date(`${post.frontmatter.date}T00:00:00+09:00`).getTime() > Date.now()
+  ) {
+    notFound();
+  }
   const fm = post.frontmatter;
 
   const articleJsonLd = {
@@ -53,8 +65,18 @@ export default function EnglishPostPage({ params }: { params: { slug: string } }
     datePublished: fm.date,
     dateModified: fm.updated ?? fm.date,
     mainEntityOfPage: `${siteConfig.url}/en/posts/${post.slug}`,
-    author: { "@type": "Organization", name: siteConfig.name },
-    publisher: { "@type": "Organization", name: siteConfig.name },
+    author: {
+      "@type": "Person",
+      name: siteConfig.author.name,
+      url: `${siteConfig.url}/about`,
+      sameAs: [siteConfig.twitterUrl],
+    },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      logo: { "@type": "ImageObject", url: `${siteConfig.url}/icon` },
+    },
+    image: fm.cover ?? `${siteConfig.url}/opengraph-image`,
   };
   const faqJsonLd = fm.faq?.length
     ? {

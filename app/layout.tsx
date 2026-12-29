@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
@@ -22,11 +22,20 @@ const mono = IBM_Plex_Mono({
   variable: "--font-mono",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#20263B",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name}｜ガジェット・Webサービスのレビューと使い方ガイド`,
+    default: `${siteConfig.name}｜暮らしの困りごと・生活便利グッズのレビューと使い方ガイド`,
     template: `%s｜${siteConfig.name}`,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
   },
   description: siteConfig.description,
   openGraph: {
@@ -40,6 +49,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     site: siteConfig.twitterHandle,
+    creator: siteConfig.twitterHandle,
   },
   alternates: {
     canonical: "/",
@@ -75,6 +85,14 @@ export default function RootLayout({
       "@type": "Organization",
       name: siteConfig.name,
       url: siteConfig.url,
+      logo: `${siteConfig.url}/icon`,
+      sameAs: [siteConfig.twitterUrl],
+      founder: {
+        "@type": "Person",
+        name: siteConfig.author.name,
+        url: `${siteConfig.url}/about`,
+        sameAs: [siteConfig.twitterUrl],
+      },
     },
   ];
 

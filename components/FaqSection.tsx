@@ -10,8 +10,8 @@ export default function FaqSection({ items }: { items: FaqItem[] }) {
       <div className="mt-5 flex flex-col gap-3">
         {items.map((item) => (
           <div key={item.q} className="catalog-card p-5">
-            <p className="font-body text-sm font-semibold text-ink">Q. {item.q}</p>
-            <p className="mt-2 font-body text-sm text-ink-soft">A. {item.a}</p>
+            <p className="nx-text-sm font-body font-semibold text-ink">Q. {item.q}</p>
+            <p className="nx-text-sm mt-2 font-body leading-relaxed text-ink-soft">A. {item.a}</p>
           </div>
         ))}
       </div>

@@ -45,3 +45,22 @@
 :root {
   --font-display: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
 }
+
+/* 文字サイズ切替（FontSizeToggle）との連動用。
+   本文.proseだけでなく、カード・FAQ・追従バー等の文字も同じ倍率で拡大する。
+   --nx-font-scale は FontSizeToggle が documentElement に設定する（既定1）。 */
+:root {
+  --nx-font-scale: 1;
+}
+.nx-text-xs {
+  font-size: calc(0.75rem * var(--nx-font-scale, 1));
+}
+.nx-text-sm {
+  font-size: calc(0.875rem * var(--nx-font-scale, 1));
+}
+.nx-text-base {
+  font-size: calc(1rem * var(--nx-font-scale, 1));
+}
+.nx-text-lg {
+  font-size: calc(1.125rem * var(--nx-font-scale, 1));
+}

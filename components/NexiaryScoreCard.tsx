@@ -19,13 +19,16 @@ const ITEMS: { key: keyof Omit<ScoreBreakdown, "total">; label: string }[] = [
 // MDX本文からは直接使わず、記事ページ側で <NexiaryScoreCard score={post.frontmatter.nexiaryScore} /> として呼ぶ。
 // 「実測データ」ではなく編集部の主観評価であることを、常にキャプションで明示する。
 export default function NexiaryScoreCard({ score }: { score: ScoreBreakdown }) {
+  // 記事冒頭に置くため、合計点だけ見せて内訳は折りたたむ
+  // （スコアカード約250pxが本文・商品カードへの到達を遅らせていた対策）
   return (
-    <div className="not-prose catalog-card my-6 p-5">
-      <div className="flex items-baseline gap-3">
+    <details className="not-prose catalog-card my-4 p-4">
+      <summary className="flex min-h-[44px] cursor-pointer items-center gap-3">
         <span className="index-tab">Nexiary Score</span>
-        <span className="font-display text-3xl text-stamp">{score.total}</span>
+        <span className="font-display text-2xl text-stamp">{score.total}</span>
         <span className="font-mono text-xs text-ink-soft">/ 100</span>
-      </div>
+        <span className="font-body text-xs text-ink-soft">内訳を見る</span>
+      </summary>
       <div className="mt-4 flex flex-col gap-2.5">
         {ITEMS.map((item) => {
           const v = score[item.key];
@@ -41,8 +44,8 @@ export default function NexiaryScoreCard({ score }: { score: ScoreBreakdown }) {
         })}
       </div>
       <p className="mt-4 font-mono text-[11px] text-ink-soft">
-        ※実測データではなく、実際に使用した編集部の主観評価です。判断の参考としてご利用ください。
+        ※実測データではなく、実際に使用した運営者の主観評価です（価格・性能・使いやすさ・コスパ・独自性の5軸×20点）。判断の参考としてご利用ください。
       </p>
-    </div>
+    </details>
   );
 }

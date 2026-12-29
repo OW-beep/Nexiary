@@ -6,10 +6,11 @@ export default function AdSlot({ slot, format = "auto" }: { slot: string; format
   if (!client || !slot) return null;
 
   return (
-    <div className="not-prose my-8 flex justify-center">
+    // 広告読み込みで本文が押し下げられないよう、高さを先に予約する（CLS対策）
+    <div className="not-prose my-8 flex min-h-[280px] items-center justify-center">
       <ins
         className="adsbygoogle"
-        style={{ display: "block", width: "100%" }}
+        style={{ display: "block", width: "100%", minHeight: 250 }}
         data-ad-client={client}
         data-ad-slot={slot}
         data-ad-format={format}
