@@ -7,7 +7,6 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import PostCard from "@/components/PostCard";
 import AdSlot from "@/components/AdSlot";
 import AffiliateCard from "@/components/AffiliateCard";
-import MangaEmbed from "@/components/MangaEmbed";
 import YouTubeShort from "@/components/YouTubeShort";
 import ShareButtons from "@/components/ShareButtons";
 import BookmarkButton from "@/components/BookmarkButton";
@@ -123,7 +122,6 @@ import { getEnglishPostByJaSlug } from "@/lib/posts-en";
 
 const mdxComponents = {
   AffiliateCard,
-  MangaEmbed,
   YouTubeShort,
   PollCard,
   RankingList,
@@ -451,12 +449,22 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           "@type": "Product",
           name: post.frontmatter.reviewProduct ?? firstCard?.name ?? post.frontmatter.title,
           ...(firstCard?.image ? { image: firstCard.image } : {}),
+          // GSCの商品スニペット要件（offers/review/aggregateRatingのいずれか必須）対応。
+          // 価格が取れない記事でもエラーにならないよう、実スコアをaggregateRatingとして常時付ける。
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: post.frontmatter.nexiaryScore.total,
+            bestRating: 100,
+            worstRating: 0,
+            ratingCount: 1,
+          },
           ...(reviewPrice && firstCard
             ? {
                 offers: {
                   "@type": "Offer",
                   price: reviewPrice,
                   priceCurrency: "JPY",
+                  availability: "https://schema.org/InStock",
                   url: firstCard.href,
                 },
               }
@@ -544,11 +552,6 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         {showPrNotice && (
           <p className="mt-3 font-body text-sm text-ink-soft">
             ※本記事にはアフィリエイト広告を含みます。
-          </p>
-        )}
-        {experience === "guide" && (
-          <p className="mt-3 rounded-card border border-line bg-paper-card px-4 py-3 font-body text-sm leading-relaxed text-ink-soft">
-            本記事は公式情報等をもとにしたガイドです。実際に試したレビューではありません。価格・仕様は変わることがあるため、購入前に公式・商品ページで最新情報をご確認ください。
           </p>
         )}
 

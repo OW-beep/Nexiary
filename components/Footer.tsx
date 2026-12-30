@@ -10,7 +10,6 @@ const footerLinks = [
   { href: "/site-map", label: "サイトマップ" },
   { href: "/en", label: "English" },
   { href: "/log", label: "館内日誌" },
-  { href: "/manga", label: "マンガで読む" },
   { href: "/contact", label: "お問い合わせ" },
   { href: "/privacy-policy", label: "プライバシーポリシー" },
   { href: "/terms", label: "利用規約" },

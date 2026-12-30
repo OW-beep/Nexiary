@@ -35,7 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terms",
     "/tools",
     "/tools/diffflow",
-    "/manga",
   ].map((path) => ({ url: `${siteConfig.url}${path}` }));
 
   const categoryPages = siteConfig.categories

@@ -37,6 +37,7 @@ export default function DiffFlowPage() {
       <div className="mt-10">
         <DiffFlowApp />
       </div>
+
     </Container>
   );
 }

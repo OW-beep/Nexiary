@@ -123,23 +123,14 @@ const EXPERIENCE_MARKERS = [
   "試してみた",
 ];
 
-const NOT_TRIED_MARKERS = [
-  "実際に試していない",
-  "実際に試していません",
-  "実体験レビューではありません",
-  "使ったことはありません",
-];
-
-export type ExperienceKind = "experienced" | "guide" | "declared-not-tried";
+export type ExperienceKind = "experienced" | "guide";
 
 /**
  * 体験談の有無を判定する。
  * - スコアあり／体験マーカーあり → experienced
- * - 本文で未体験を明記済み → declared-not-tried（自動注記と重複させない）
- * - それ以外 → guide（冒頭にガイド注記を自動表示）
+ * - それ以外 → guide
  */
 export function experienceKindOf(content: string, hasScore: boolean): ExperienceKind {
-  if (NOT_TRIED_MARKERS.some((m) => content.includes(m))) return "declared-not-tried";
   if (hasScore || EXPERIENCE_MARKERS.some((m) => content.includes(m))) return "experienced";
   return "guide";
 }

@@ -232,37 +232,6 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* マンガで読む：記事の結論を先にマンガで見せる棚 */}
-      <section className="border-b border-line">
-        <Container className="py-14">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl text-ink">マンガで読む</h2>
-              <p className="mt-2 font-body text-sm text-ink-soft">
-                読む時間がない日は、まずマンガで全体像から。気になったら詳しい記事へどうぞ。
-              </p>
-            </div>
-            <Link href="/manga" className="shrink-0 font-body text-sm text-stamp hover:underline">マンガ一覧 →</Link>
-          </div>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-3">
-            {[
-              { src: "/manga/mouse-sole.webp", title: "そのマウス、まだ使えます", href: "/posts/gaming-mouse-sole-replacement-guide", alt: "マウスソール交換の4コマ漫画" },
-              { src: "/manga/apple-pencil-nib.webp", title: "ペン先ひとつで世界が変わる", href: "/posts/apple-pencil-nib-replacement-guide", alt: "Apple Pencilペン先交換の4コマ漫画" },
-              { src: "/manga/diffflow.webp", title: "マンガでわかる DiffFlow", href: "/tools/diffflow", alt: "Excel差分比較ツールDiffFlowの4コマ漫画" },
-            ].map((m) => (
-              <li key={m.src} className="catalog-card overflow-hidden">
-                <Link href={m.href} className="block">
-                  <div className="relative aspect-[3/4] overflow-hidden border-b border-line">
-                    <Image src={m.src} alt={m.alt} fill className="object-cover object-top" sizes="(max-width: 768px) 100vw, 33vw" />
-                  </div>
-                  <p className="p-4 font-display text-base leading-snug text-ink">{m.title}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
       {/* 買って失敗しない比較：高単価・購入直前の読者のための収益セクション */}
       <section className="border-b border-line bg-paper-card">
         <Container className="py-14">
