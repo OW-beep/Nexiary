@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/diagnosis",
     "/shelf",
     "/about",
+    "/guides",
     "/contact",
     "/privacy-policy",
     "/terms",

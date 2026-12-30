@@ -107,7 +107,6 @@ import {
   isFuturePost,
 } from "@/lib/posts";
 import {
-  ctaLabelFor,
   experienceKindOf,
   extractAffiliateCards,
   extractToc,
@@ -336,25 +335,17 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   // （リンクURL・価格は既存のものだけを使い、新規生成しない）
   const cards = extractAffiliateCards(post.content);
   const firstCard = cards[0];
-  const lastCard = cards[cards.length - 1];
   const hasPick = cards.length > 0;
 
-  // 追従バー：frontmatterにない記事（51本）は最初のカードから自動生成する
+  // 追従バー（v10・広告密度の削減）：実体験レビュー記事でのみ、frontmatterで
+  // 明示された場合にだけ表示する。体験談・スコアのないガイド記事では出さず、
+  // カードからの自動生成もしない。本文中のAffiliateCardが購入導線の中心になる。
+  const experienceForAd = experienceKindOf(
+    post.content,
+    Boolean(post.frontmatter.nexiaryScore)
+  );
   const floatingAd =
-    post.frontmatter.floatingAd ??
-    (firstCard
-      ? {
-          name: firstCard.name,
-          description: firstCard.price
-            ? `${firstCard.price}｜${firstCard.description}`
-            : firstCard.description,
-          href: firstCard.href,
-          cta: firstCard.cta,
-        }
-      : undefined);
-
-  // 末尾CTA再掲：最後のカードが本文の後半（85%以降）に既にある場合は重複させない
-  const showEndCard = Boolean(lastCard && lastCard.position < 0.85);
+    experienceForAd === "experienced" ? post.frontmatter.floatingAd : undefined;
 
   // PR表記：本文にない記事はテンプレートで冒頭に自動挿入し、ある記事は重複させない。
   // 既存の手書きPR行は小さく薄い（text-xs italic）ため、読みやすい大きさへ置き換える。
@@ -380,6 +371,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   const authorJsonLd = {
     "@type": "Person",
     name: siteConfig.author.name,
+    description: siteConfig.author.profile,
     url: `${siteConfig.url}/about`,
     sameAs: [siteConfig.twitterUrl],
   };
@@ -441,34 +433,26 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   // ratingValueはNexiary Scoreの合計をそのまま100点満点で使う（星5段階への変換はしない）。
   // 画像・価格はカードに既にある場合だけ追加する（価格の捏造・陳腐化を避けるため）。
   const reviewPrice = parsePriceYen(firstCard?.price);
-  const reviewJsonLd = post.frontmatter.nexiaryScore
-    ? {
+  // 自前スコアをaggregateRating（第三者の集計評価）として出すと自己評価と
+  // 読まれる余地があるため廃止。価格（offers）が確認できる記事でのみ、
+  // 運営者自身のReviewとして出力する。価格が取れない記事ではProduct
+  // マークアップ自体を出さない（商品スニペット要件のエラー回避）。
+  const reviewJsonLd =
+    post.frontmatter.nexiaryScore && reviewPrice && firstCard
+      ? {
         "@context": "https://schema.org",
         "@type": "Review",
         itemReviewed: {
           "@type": "Product",
           name: post.frontmatter.reviewProduct ?? firstCard?.name ?? post.frontmatter.title,
           ...(firstCard?.image ? { image: firstCard.image } : {}),
-          // GSCの商品スニペット要件（offers/review/aggregateRatingのいずれか必須）対応。
-          // 価格が取れない記事でもエラーにならないよう、実スコアをaggregateRatingとして常時付ける。
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: post.frontmatter.nexiaryScore.total,
-            bestRating: 100,
-            worstRating: 0,
-            ratingCount: 1,
+          offers: {
+            "@type": "Offer",
+            price: reviewPrice,
+            priceCurrency: "JPY",
+            availability: "https://schema.org/InStock",
+            url: firstCard.href,
           },
-          ...(reviewPrice && firstCard
-            ? {
-                offers: {
-                  "@type": "Offer",
-                  price: reviewPrice,
-                  priceCurrency: "JPY",
-                  availability: "https://schema.org/InStock",
-                  url: firstCard.href,
-                },
-              }
-            : {}),
         },
         reviewRating: {
           "@type": "Rating",
@@ -576,24 +560,22 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           </div>
         )}
 
-        {hasPick && firstCard && (
-          <a
-            href="#pick"
-            data-placement="hero-button"
-            className="mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-card border border-stamp/40 bg-stamp/5 px-4 py-3 font-body text-sm text-stamp transition-colors hover:bg-stamp/10"
-          >
-            <span className="min-w-0">
-              <span className="block truncate font-semibold">{firstCard.name}</span>
-              <span className="block text-xs">
-                {firstCard.price ? `${firstCard.price}｜` : ""}
-                {ctaLabelFor(firstCard.href, firstCard.cta)} ↓
-              </span>
-            </span>
-            <span aria-hidden="true" className="shrink-0 text-base">
-              ↓
-            </span>
-          </a>
-        )}
+        {/* 結論の前倒し：記事の要点（description）を冒頭に表示し、
+            読者が買う・買わないを先に判断できるようにする */}
+        <section
+          aria-label="この記事の要点"
+          className="mt-4 rounded-card border border-line bg-paper-card px-4 py-3"
+        >
+          <p className="font-display text-sm text-ink">この記事の要点</p>
+          <p className="mt-1 font-body text-sm leading-relaxed text-ink-soft">
+            {post.frontmatter.description}
+          </p>
+          {experience === "guide" && (
+            <p className="mt-1 font-body text-xs text-ink-soft">
+              ※この記事は実体験レビューではなく、公式情報などをもとに整理したガイドです。
+            </p>
+          )}
+        </section>
 
         {post.frontmatter.nexiaryScore && (
           <NexiaryScoreCard score={post.frontmatter.nexiaryScore} />
@@ -634,13 +616,6 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           />
         </div>
 
-        {/* 読み終えた地点の購入CTA：最後のカードを末尾に再掲する */}
-        {showEndCard && lastCard && (
-          <section aria-label="紹介した商品" className="mt-10">
-            <h2 className="font-display text-xl text-ink">紹介した商品はこちら</h2>
-            <AffiliateCard {...lastCard} placement="end-card" />
-          </section>
-        )}
 
         {health && (
           <p className="mt-8 rounded-card border border-line bg-paper-card px-4 py-3 font-body text-sm leading-relaxed text-ink-soft">

@@ -149,7 +149,11 @@ export default function HomePage() {
         <Container className="py-14">
           <h2 className="font-display text-2xl text-ink">テーマ別まとめガイド</h2>
           <p className="mt-2 font-body text-sm text-ink-soft">
-            気になるテーマから、関連記事をまとめて読めます。
+            気になるテーマから、関連記事をまとめて読めます。困りごとの種類別に読む順番つきで束ねた
+            <Link href="/guides" className="text-stamp hover:underline">
+              困りごと別ガイド
+            </Link>
+            もあります。
           </p>
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
