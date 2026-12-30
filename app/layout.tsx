@@ -98,16 +98,19 @@ export default function RootLayout({
 
   return (
     <html lang="ja" className={`${body.variable} ${mono.variable}`}>
+      {/* AdSense所有権確認用: next/script(afterInteractive)だとhead内に
+          scriptタグが出ずクローラーが見つけられないため、素のscriptタグを
+          head内に直接出力する。JSXの<script async>は async="" と出力されるため、
+          AdSense提示コードそのままの文字列になるようinnerHTMLで出す */}
+      <head
+        dangerouslySetInnerHTML={{
+          __html: `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-4630812027939211"}" crossorigin="anonymous"></script>`,
+        }}
+      />
       <body className="flex min-h-screen flex-col">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <Script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-4630812027939211"}`}
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
         />
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
           <>
